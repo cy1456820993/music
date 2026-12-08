@@ -57,7 +57,8 @@
     shuffle: false,
     repeat: 'all',    // all | one | off
     seeking: false,
-    loading: false
+    loading: false,
+    errorMsg: ''      // 读取失败时的提示
   };
 
   const LS = {
@@ -150,6 +151,7 @@
   async function loadSongs(force) {
     if (state.loading) return;
     state.loading = true;
+    state.errorMsg = '';
     loadingState.classList.remove('hidden');
     emptyState.classList.add('hidden');
 
@@ -162,10 +164,7 @@
           const arr = JSON.parse(cached);
           if (Array.isArray(arr) && arr.length && Date.now() - cachedAt < (CFG.listCacheMs || 600000)) {
             state.songs = arr;
-            afterLoad();
-            state.loading = false;
-            loadingState.classList.add('hidden');
-            return;
+            return; // 由 finally 统一渲染
           }
         } catch (e) {}
       }
@@ -176,15 +175,13 @@
       state.songs = songs;
       LS.set('m_songs', JSON.stringify(songs));
       LS.set('m_songs_at', String(Date.now()));
-      afterLoad();
     } catch (err) {
       state.songs = [];
-      renderList();
-      emptyState.classList.remove('hidden');
-      emptyState.innerHTML = '<p>读取不到歌曲</p><p class="empty-sub">' + escapeHtml(err.message || String(err)) + '</p>';
+      state.errorMsg = err.message || String(err);
     } finally {
       state.loading = false;
       loadingState.classList.add('hidden');
+      afterLoad();
     }
   }
 
@@ -244,9 +241,13 @@
     const has = state.filtered.length > 0;
     emptyState.classList.toggle('hidden', has || state.loading);
     if (!has && !state.loading) {
-      emptyState.innerHTML = state.songs.length
-        ? '<p>没有匹配的歌曲</p><p class="empty-sub">换个关键词试试</p>'
-        : '<p>还没有歌曲</p><p class="empty-sub">把 mp3 上传到仓库的 <code>songs/</code> 文件夹，然后点右上角 ⟳ 刷新</p>';
+      if (state.errorMsg) {
+        emptyState.innerHTML = '<p>读取不到歌曲</p><p class="empty-sub">' + escapeHtml(state.errorMsg) + '</p>';
+      } else if (state.songs.length) {
+        emptyState.innerHTML = '<p>没有匹配的歌曲</p><p class="empty-sub">换个关键词试试</p>';
+      } else {
+        emptyState.innerHTML = '<p>还没有歌曲</p><p class="empty-sub">把 mp3 上传到仓库的 <code>songs/</code> 文件夹，然后点右上角 ⟳ 刷新</p>';
+      }
     }
   }
 
