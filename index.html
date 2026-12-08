@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="我的音乐">
+<title>我的音乐</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/favicon-32.png">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<!-- ===== 解锁页 ===== -->
+<div id="lockScreen" class="lock">
+  <div class="lock-inner">
+    <div class="lock-icon">♪</div>
+    <h1 class="lock-title">我的音乐</h1>
+    <p class="lock-sub">请输入访问口令</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="passInput" type="password" inputmode="text" placeholder="口令" autocomplete="current-password">
+      <button type="submit" class="btn-primary">进入</button>
+    </form>
+    <p id="lockError" class="lock-error"></p>
+  </div>
+</div>
+
+<!-- ===== 主界面 ===== -->
+<div id="app" class="app hidden">
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1 id="pageTitle">音乐库</h1>
+      <button id="btnRefresh" class="icon-btn" title="刷新列表" aria-label="刷新列表">⟳</button>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="搜索歌曲、歌手" autocomplete="off">
+    </div>
+  </header>
+
+  <main id="listWrap" class="list-wrap">
+    <div class="list-actions">
+      <button id="btnPlayAll" class="btn-ghost"><span class="ico" data-icon="play"></span>播放全部</button>
+      <button id="btnShuffleAll" class="btn-ghost"><span class="ico" data-icon="shuffle"></span>随机播放</button>
+      <span id="songCount" class="count"></span>
+    </div>
+    <ul id="songList" class="song-list"></ul>
+    <div id="emptyState" class="empty hidden">
+      <p>还没有歌曲</p>
+      <p class="empty-sub">把你的 mp3 上传到仓库的 <code>songs/</code> 文件夹，然后点右上角刷新</p>
+    </div>
+    <div id="loadingState" class="loading">
+      <span class="spinner"></span><span>正在读取歌曲列表…</span>
+    </div>
+  </main>
+
+  <!-- 迷你播放条 -->
+  <div id="miniPlayer" class="mini-player hidden">
+    <div class="mini-cover" id="miniCover">♪</div>
+    <div class="mini-info" id="miniInfo">
+      <div class="mini-title" id="miniTitle">未在播放</div>
+      <div class="mini-artist" id="miniArtist"></div>
+    </div>
+    <button id="miniPlay" class="mini-btn" aria-label="播放/暂停" data-icon="play"></button>
+    <button id="miniNext" class="mini-btn" aria-label="下一首" data-icon="next"></button>
+    <div class="mini-progress"><div id="miniProgressBar"></div></div>
+  </div>
+</div>
+
+<!-- ===== 全屏播放器 ===== -->
+<div id="playerSheet" class="player-sheet">
+  <div class="sheet-handle" id="sheetHandle"></div>
+  <div class="player-body">
+    <div class="cover-big" id="coverBig">♪</div>
+    <div class="player-meta">
+      <h2 id="playerTitle">未在播放</h2>
+      <p id="playerArtist"></p>
+    </div>
+
+    <div class="progress-row">
+      <span id="curTime">0:00</span>
+      <input id="seekBar" type="range" min="0" max="1000" value="0" step="1">
+      <span id="durTime">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button id="btnShuffle" class="ctrl-sm" aria-label="随机" data-icon="shuffle"></button>
+      <button id="btnPrev" class="ctrl-md" aria-label="上一首" data-icon="prev"></button>
+      <button id="btnPlay" class="ctrl-play" aria-label="播放/暂停" data-icon="play"></button>
+      <button id="btnNext" class="ctrl-md" aria-label="下一首" data-icon="next"></button>
+      <button id="btnRepeat" class="ctrl-sm" aria-label="循环" data-icon="repeat"></button>
+    </div>
+
+    <div class="player-foot">
+      <button id="btnCollapse" class="btn-ghost small">收起</button>
+      <span id="playModeText" class="mode-text">列表循环</span>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+
+<script src="./assets/config.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
